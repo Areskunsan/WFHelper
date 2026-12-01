@@ -17,6 +17,37 @@ describe("computeRivenStatSimilarity", () => {
     expect(result.matchedNames).toEqual(new Set(["critical chance", "base damage / melee damage"]));
   });
 
+  it("does not match a stat that only contains another stat's name", () => {
+    const result = computeRivenStatSimilarity(
+      ["damage", "multishot"],
+      [{ name: "critical damage" }, { name: "multishot" }],
+    );
+
+    expect(result.matchedNames).toEqual(new Set(["multishot"]));
+    expect(result.pct).toBe(33);
+  });
+
+  it("matches the names warframe.market lists for the same stats", () => {
+    const result = computeRivenStatSimilarity(
+      ["damage to grineer", "fire rate", "heat", "electricity", "slide attack"],
+      [
+        { name: "damage vs grineer" },
+        { name: "fire rate / attack speed" },
+        { name: "heat damage" },
+        { name: "electric damage" },
+        { name: "critical chance on slide attack" },
+      ],
+    );
+
+    expect(result.pct).toBe(100);
+  });
+
+  it("does not match a damage type to the base damage stat", () => {
+    const result = computeRivenStatSimilarity(["damage"], [{ name: "toxin damage" }]);
+
+    expect(result.matchedNames.size).toBe(0);
+  });
+
   it("penalizes unmatched stats on either side", () => {
     const result = computeRivenStatSimilarity(
       ["critical chance", "damage"],

@@ -9,6 +9,23 @@ const STAT_NAME_CANON = {
   recoil: "weapon recoil",
   magazine: "magazine capacity",
   "heavy attack": "heavy attack efficiency",
+  // The names warframe.market lists, which differ from the ones the scan reads.
+  "base damage": "damage",
+  "fire rate / attack speed": "fire rate",
+  "damage vs grineer": "damage to grineer",
+  "damage vs corpus": "damage to corpus",
+  "damage vs infested": "damage to infested",
+  "critical chance on slide attack": "slide attack",
+  "impact damage": "impact",
+  "puncture damage": "puncture",
+  "slash damage": "slash",
+  "cold damage": "cold",
+  "heat damage": "heat",
+  "electric damage": "electricity",
+  "toxin damage": "toxin",
+  "channeling efficiency": "heavy attack efficiency",
+  "channeling damage": "initial combo",
+  "chance to gain extra combo count": "additional combo count chance",
 };
 
 /** @param {string | null | undefined} name */
@@ -39,10 +56,13 @@ export function computeRivenStatSimilarity(myStatNames, listingStats) {
         .toLowerCase(),
     )
     .filter(Boolean);
+  // "Base Damage / Melee Damage" names two stats at once, so any part may match.
+  const canonicalParts = (name) => name.split(" / ").map(canonicalRivenStatName);
   const matchedNames = new Set();
   for (const myName of myStatNames) {
+    const mine = canonicalRivenStatName(myName);
     const match = listingNames.find(
-      (name) => name === myName || name.includes(myName) || myName.includes(name),
+      (name) => canonicalRivenStatName(name) === mine || canonicalParts(name).includes(mine),
     );
     if (match) matchedNames.add(match);
   }
