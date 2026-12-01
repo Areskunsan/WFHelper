@@ -132,6 +132,14 @@ function findNames(text: string): NameHit[] {
   const kept: NameHit[] = [];
   for (const hit of all) {
     if (kept.some((other) => hit.start < other.end && other.start < hit.end)) continue;
+    // "Critical Chance" ends longer names this table does not carry or could not
+    // read (weak point, slide attack). Left unmatched, their value forces a reread.
+    if (
+      hit.stat.name === "Critical Chance" &&
+      /(弱点|の)(クリ|ク)?$/.test(text.slice(0, hit.start))
+    ) {
+      continue;
+    }
     // Base damage is only a stat right after its value; anywhere else the word
     // is the wrapped tail of a longer name.
     if (hit.stat.name === "Damage" && !/[+-]\d+(\.\d+)?%?$/.test(text.slice(0, hit.start))) {

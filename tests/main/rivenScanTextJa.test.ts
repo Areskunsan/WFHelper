@@ -82,6 +82,15 @@ describe("Japanese riven card text", () => {
     expect(parseRivenCardJa("+10% ズーム MR9").titleSeen).toBe(false);
   });
 
+  it("does not read a longer critical chance stat as the plain one", () => {
+    for (const text of ["+110% 弱点クリティカル率", "+110% ド攻撃のクリティカル率"]) {
+      const parsed = parseRivenCardJa(text);
+
+      expect(parsed.stats).toEqual([]);
+      expect(parsed.unclaimedValues).toBe(1);
+    }
+  });
+
   it("returns nothing for text without a stat", () => {
     expect(parseRivenStatsJa("Ceramic Dagger Paratis MR12 28")).toEqual([]);
   });
