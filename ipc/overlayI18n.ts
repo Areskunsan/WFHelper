@@ -158,6 +158,10 @@ function rivenStatNames(): Record<string, string> {
   );
   // The good-roll lists shorten this one.
   names.recoil = names["weapon recoil"];
+  // warframe.market listings word faction damage differently.
+  for (const faction of ["grineer", "corpus", "infested"]) {
+    names[`damage vs ${faction}`] = names[`damage to ${faction}`];
+  }
   return names;
 }
 

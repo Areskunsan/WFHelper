@@ -21,5 +21,6 @@ describe("riven stat names sent to the overlays", () => {
     expect(statNames["critical damage"]).toBe("クリティカルダメージ");
     expect(statNames["weapon recoil"]).toBe("リコイル");
     expect(statNames.recoil).toBe("リコイル");
+    expect(statNames["damage vs corpus"]).toBe("対コーパスダメージ");
   });
 });
