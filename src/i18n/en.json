@@ -2627,7 +2627,7 @@
   "settings.moreInfo": "More info",
   "settings.behaviorTitle": "App behavior",
   "settings.behaviorInfo": "When the window is closed, WFHelper can keep running in the system tray so alerts keep working. Quit from the tray menu.",
-  "settings.warframeLifecycleInfo": "The Warframe watcher starts at sign-in and is listed in Task Scheduler under the WFHelper folder.",
+  "settings.warframeLifecycleInfo": "The Warframe watcher starts at sign-in and is listed in Task Scheduler under the WFHelperJP folder.",
   "settings.inventoryInfo": "Automatic sync only runs with warframe-api-helper as the source. Imported files are never overwritten.",
   "settings.desktopNotificationsTitle": "Desktop notifications",
   "settings.notifyWhileFocusedHint": "Includes messages you send.",

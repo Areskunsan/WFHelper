@@ -2607,7 +2607,7 @@
   "settings.moreInfo": "Mehr Infos",
   "settings.behaviorTitle": "App-Verhalten",
   "settings.behaviorInfo": "Wenn das Fenster geschlossen wird, kann WFHelper im Infobereich weiterlaufen, damit Benachrichtigungen funktionieren. Beenden geht über das Tray-Menü.",
-  "settings.warframeLifecycleInfo": "Der Warframe-Wächter startet bei der Anmeldung und liegt in der Aufgabenplanung im Ordner WFHelper.",
+  "settings.warframeLifecycleInfo": "Der Warframe-Wächter startet bei der Anmeldung und liegt in der Aufgabenplanung im Ordner WFHelperJP.",
   "settings.inventoryInfo": "Die automatische Synchronisation läuft nur mit warframe-api-helper als Quelle. Importierte Dateien werden nie überschrieben.",
   "settings.desktopNotificationsTitle": "Desktop-Benachrichtigungen",
   "settings.notifyWhileFocusedHint": "Inklusive deiner eigenen Nachrichten.",

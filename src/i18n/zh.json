@@ -2607,7 +2607,7 @@
   "settings.moreInfo": "更多信息",
   "settings.behaviorTitle": "应用行为",
   "settings.behaviorInfo": "关闭窗口后，WFHelper 可以继续在系统托盘中运行，提醒照常工作。可从托盘菜单退出。",
-  "settings.warframeLifecycleInfo": "Warframe 监视程序会在登录时启动，位于任务计划程序的 WFHelper 文件夹中。",
+  "settings.warframeLifecycleInfo": "Warframe 监视程序会在登录时启动，位于任务计划程序的 WFHelperJP 文件夹中。",
   "settings.inventoryInfo": "只有来源为 warframe-api-helper 时才会自动同步。导入的文件不会被覆盖。",
   "settings.desktopNotificationsTitle": "桌面通知",
   "settings.notifyWhileFocusedHint": "包括你发出的消息。",
