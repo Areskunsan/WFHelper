@@ -17,6 +17,7 @@ import {
 } from "./overlay/zOrder";
 import * as rivenSession from "./overlay/rivenSession";
 import * as rivenScan from "./overlay/rivenScan";
+import { cancelRaiseAfterToggle, scheduleRaiseAfterToggle } from "./overlay/raiseAfterToggle";
 import {
   readFitsInWeapon,
   readFitsInWeaponSmallUi,
@@ -244,6 +245,32 @@ function setRivenInteractiveMode(
   rivenLeftWindowsController.setOverlayInteractiveMode(_rivenInteractive, options);
   rivenRightWindowsController.setOverlayInteractiveMode(_rivenInteractive, options);
   sendToRivenWindows(OVERLAY_INTERACTION_MODE, { interactive: _rivenInteractive });
+  if (process.platform !== "win32") return;
+  if (next) cancelRaiseAfterToggle();
+  else scheduleRaiseAfterToggle(raisableRivenPanels, canRaiseOverlayWindows);
+}
+
+function raisableRivenPanels() {
+  return rivenWindowEntries().flatMap(({ win, controller }, index) => {
+    if (!win || win.isDestroyed()) return [];
+    const raise = (): void => {
+      win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+      win.setAlwaysOnTop(true, "screen-saver");
+      win.moveTop();
+    };
+    return [
+      {
+        label: index === 0 ? "riven left" : "riven right",
+        isVisible: () => !win.isDestroyed() && controller.isOverlayWindowVisible(),
+        isTopmost: () => warframeStatus.isWindowTopmost(win.getNativeWindowHandle()),
+        raise,
+        resetRaise: () => {
+          win.setAlwaysOnTop(false);
+          raise();
+        },
+      },
+    ];
+  });
 }
 
 function rivenStartsInteractive(): boolean {
