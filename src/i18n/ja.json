@@ -967,6 +967,7 @@
   "market.tab.sell": "売り注文",
   "market.unselectAll": "すべて選択解除",
   "market.updateFailed": "更新に失敗しました: {error}",
+  "market.statusChangeFailed": "ステータスを変更できませんでした: {error}",
   "market.visible": "公開",
   "market.visibleOnWfm": "WFMで公開中",
   "mastery.badgeCrafting": "製作中",
