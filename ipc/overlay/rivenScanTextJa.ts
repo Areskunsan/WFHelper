@@ -124,6 +124,8 @@ function candidates(text: string, stat: JaStat): NameHit[] {
   return hits;
 }
 
+const isFaction = (stat: JaStat): boolean => stat.name.startsWith("Damage to ");
+
 function findNames(text: string): NameHit[] {
   const all = JA_RIVEN_STATS.flatMap((stat) => candidates(text, stat));
   all.sort((a, b) => b.score - a.score || a.start - b.start);
@@ -150,24 +152,40 @@ function findValues(text: string): ValueHit[] {
   }));
 }
 
+export interface JaRivenParse {
+  stats: RivenStat[];
+  /** Values no stat name claimed: each one is a stat line whose name did not read. */
+  unclaimedValues: number;
+}
+
 /**
  * Parses the text Windows OCR reads off a Japanese riven card into the same shape
  * as the English parser. A stat whose value cannot be found keeps value null.
  */
-export function parseRivenStatsJa(raw: string): RivenStat[] {
+export function parseRivenCardJa(raw: string): JaRivenParse {
   const text = normalise(raw);
   const names = findNames(text);
   const values = findValues(text);
   const results: RivenStat[] = [];
+  const factionCount = names.filter((hit) => isFaction(hit.stat)).length;
 
   names.forEach((hit, index) => {
     let found: ValueHit | undefined;
+    // Only faction damage prints a multiplier, and it prints nothing else.
+    const fits = (v: ValueHit): boolean => !v.used && (v.sign === "x") === isFaction(hit.stat);
     if (hit.stat.nameFirst) {
       const limit = names[index + 1]?.end ?? text.length;
-      found = values.find((v) => !v.used && v.start >= hit.end && v.start < limit);
+      found = values.find((v) => fits(v) && v.start >= hit.end && v.start < limit);
+      if (!found && isFaction(hit.stat)) {
+        // The OCR can emit a wrapped multiplier line out of order. With one faction
+        // stat there is no other owner for it.
+        const spare = values.filter(fits);
+        if (spare.length === 1 && factionCount === 1) found = spare[0];
+        else found = spare.find((v) => v.start >= hit.end);
+      }
     } else {
       const limit = names[index - 1]?.start ?? 0;
-      found = [...values].reverse().find((v) => !v.used && v.start < hit.start && v.start >= limit);
+      found = [...values].reverse().find((v) => fits(v) && v.start < hit.start && v.start >= limit);
     }
     if (found) found.used = true;
 
@@ -185,5 +203,9 @@ export function parseRivenStatsJa(raw: string): RivenStat[] {
     });
   });
 
-  return results;
+  return { stats: results, unclaimedValues: values.filter((value) => !value.used).length };
+}
+
+export function parseRivenStatsJa(raw: string): RivenStat[] {
+  return parseRivenCardJa(raw).stats;
 }

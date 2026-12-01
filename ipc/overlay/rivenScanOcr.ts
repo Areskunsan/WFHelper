@@ -162,7 +162,23 @@ export async function recognizeRivenCardStats(
     if (options.isStale(options.generation)) {
       return { text: "", titleText: "", footerText: "", stats: [], lowConfidence: false };
     }
-    if (japanese && !isIncompleteRivenRead(japanese.stats) && japanese.stats.length > 0) {
+    if (japanese && japanese.stats.length > 0) {
+      // A lost line must not pass as a shorter card: an empty result makes the
+      // caller capture again, which gets past the reveal flash that hides names.
+      if (japanese.unclaimedValues > 0 || isIncompleteRivenRead(japanese.stats)) {
+        log.warn(
+          `[RivenScan] Windows OCR (ja) ${label}: incomplete card read ` +
+            `(${japanese.stats.length} stat(s), ${japanese.unclaimedValues} unnamed value(s))`,
+        );
+        dumpScanCrops(label, "failed", cardCrop, statCrop);
+        return {
+          text: japanese.text,
+          titleText: "",
+          footerText: "",
+          stats: [],
+          lowConfidence: false,
+        };
+      }
       log.info(
         `[RivenScan] Windows OCR (ja) ${label}: ${japanese.stats.length} stats - ` +
           japanese.stats.map(formatStatForLog).join(", "),

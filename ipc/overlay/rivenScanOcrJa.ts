@@ -3,8 +3,7 @@ import type { NativeImage } from "electron";
 import { withScope } from "../../services/logger";
 import { nativeOcrAvailable, nativeOcrBuffer } from "../../services/ocrServer";
 import { loadSharp } from "../../services/sharpRuntime";
-import type { RivenStat } from "./rivenScanText";
-import { parseRivenStatsJa } from "./rivenScanTextJa";
+import { parseRivenCardJa, type JaRivenParse } from "./rivenScanTextJa";
 
 const log = withScope("rivenScan");
 
@@ -13,22 +12,23 @@ const log = withScope("rivenScan");
 const UPSCALE_FACTORS = [3, 2] as const;
 const OCR_TIMEOUT_MS = 5000;
 
-export interface JapaneseRivenRead {
+export interface JapaneseRivenRead extends JaRivenParse {
   text: string;
-  stats: RivenStat[];
 }
 
 const valued = (read: JapaneseRivenRead): number =>
   read.stats.filter((stat) => stat.value !== null).length;
 
-/** The read that found more stats with values; the earlier one wins a tie. */
+/** The read that found more stats with values, then lost fewer lines; the earlier one wins a tie. */
 export function bestJapaneseRead(reads: readonly JapaneseRivenRead[]): JapaneseRivenRead | null {
   let best: JapaneseRivenRead | null = null;
   for (const read of reads) {
     if (
       !best ||
       valued(read) > valued(best) ||
-      (valued(read) === valued(best) && read.stats.length > best.stats.length)
+      (valued(read) === valued(best) &&
+        (read.unclaimedValues < best.unclaimedValues ||
+          (read.unclaimedValues === best.unclaimedValues && read.stats.length > best.stats.length)))
     ) {
       best = read;
     }
@@ -54,7 +54,7 @@ export async function recognizeJapaneseRivenStats(
         .png()
         .toBuffer();
       const text = await nativeOcrBuffer(scaled, OCR_TIMEOUT_MS, "ja");
-      reads.push({ text, stats: parseRivenStatsJa(text) });
+      reads.push({ text, ...parseRivenCardJa(text) });
     } catch (err) {
       log.warn(`[RivenScan] Japanese OCR at ${factor}x failed:`, String(err));
     }
