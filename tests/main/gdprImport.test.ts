@@ -210,7 +210,9 @@ describe("live-tracked duplicates", () => {
   function live(day: string, extra: Partial<TradeEvent> = {}): TradeEvent {
     return {
       id: `live-${day}-${extra.platChange ?? 45}`,
-      date: new Date(`${day}T19:14:03.000Z`).toISOString(),
+      // The importer compares local days, so the trade sits mid-day in local time;
+      // a fixed UTC time falls on the next local day east of Greenwich.
+      date: new Date(`${day}T12:14:03`).toISOString(),
       type: "sale",
       platChange: 45,
       items: [{ internalName: "", displayName: "Ash Prime Chassis", count: 1, direction: "given" }],
