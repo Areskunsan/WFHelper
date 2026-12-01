@@ -357,6 +357,16 @@ function _chromiumNet(): typeof import("electron").net | null {
   return null;
 }
 
+function _appUserAgent(): string {
+  try {
+    const electron = require("electron") as typeof import("electron");
+    return `WFHelper/${electron.app.getVersion()}`;
+  } catch {
+    // plain node (tests, scripts) - no electron runtime
+    return "WFHelper";
+  }
+}
+
 async function _request(
   method: string,
   url: string,
@@ -370,6 +380,9 @@ async function _request(
   }
   // Prevent retries from retaining stale auth.
   headers = { ...headers };
+  // The API answers a browser-style User-Agent with an empty auction list or a
+  // challenge page, and Chromium's default is browser-style, so the app names itself.
+  if (!headers["User-Agent"]) headers["User-Agent"] = _appUserAgent();
   // Ride the earned clearance: the cookie only passes with the UA it was
   // earned under, so both travel together on every request.
   if (_clearanceUa) headers["User-Agent"] = _clearanceUa;

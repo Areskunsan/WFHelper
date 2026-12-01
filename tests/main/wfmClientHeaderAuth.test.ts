@@ -148,4 +148,13 @@ describe("header-only WFM auth", () => {
     expect(state.requests[0]["Authorization"]).toBeUndefined();
     expect(state.requests[0]["Cookie"]).toBeUndefined();
   });
+
+  it("names the app instead of sending a browser-style User-Agent", async () => {
+    setTokenProvider(() => null);
+    state.scripted.push({ status: 200, body: '{"ok":true}' });
+
+    await requestV2("GET", "/items");
+
+    expect(state.requests[0]["User-Agent"]).toMatch(/^WFHelper(\/|$)/);
+  });
 });
