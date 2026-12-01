@@ -57,6 +57,7 @@ export function computeRivenStatSimilarity(myStatNames, listingStats) {
     )
     .filter(Boolean);
   // "Base Damage / Melee Damage" names two stats at once, so any part may match.
+  /** @param {string} name */
   const canonicalParts = (name) => name.split(" / ").map(canonicalRivenStatName);
   const matchedNames = new Set();
   for (const myName of myStatNames) {
