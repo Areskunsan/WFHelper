@@ -76,7 +76,7 @@ function Get-GameState {
     } catch { return $null }
 }
 $gameVerdicts = @{}
-$mutex = New-Object Threading.Mutex($false, "Local\WFHelperWarframeWatcher-$key")
+$mutex = New-Object Threading.Mutex($false, "Local\WFHelperJPWarframeWatcher-$key")
 $ownsMutex = $false
 try {
     try { $ownsMutex = $mutex.WaitOne(20000) }

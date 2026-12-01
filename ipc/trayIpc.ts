@@ -66,7 +66,7 @@ export function createTray(): boolean {
       }
       return false;
     }
-    tray.setToolTip("WFHelper");
+    tray.setToolTip("WFHelperJP");
     // Linux tray backends deliver no click event, so there the menu is the only way in.
     if (process.platform === "win32") tray.on("click", () => showMainWindow?.());
     log.info("[Tray] created");

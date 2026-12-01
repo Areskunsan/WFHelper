@@ -13,9 +13,9 @@ import { getWarframeProcessState } from "./warframeStatus";
 import { normalizeErrorMessage } from "../config/shared/errors";
 
 const log = withScope("WarframeLifecycle");
-const LOGIN_ITEM_NAME = "WFHelperWarframeWatcher";
-const LEGACY_TASK_NAME = "WFHelperWarframeWatcher";
-const TASK_FOLDER = "WFHelper";
+const LOGIN_ITEM_NAME = "WFHelperJPWarframeWatcher";
+const LEGACY_TASK_NAME = "WFHelperJPWarframeWatcher";
+const TASK_FOLDER = "WFHelperJP";
 const EXIT_GRACE_MS = 10_000;
 
 function systemRoot(): string {
@@ -88,8 +88,8 @@ function watcherTaskXml(powershell: string, watcherArgs: string[]): string {
   return `<?xml version="1.0" encoding="UTF-16"?>
 <Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
   <RegistrationInfo>
-    <Author>WFHelper</Author>
-    <Description>Starts WFHelper when Warframe launches and closes it after Warframe exits. Remove this task to turn the feature off.</Description>
+    <Author>WFHelperJP</Author>
+    <Description>Starts WFHelperJP when Warframe launches and closes it after Warframe exits. Remove this task to turn the feature off.</Description>
   </RegistrationInfo>
   <Triggers>
     <LogonTrigger><Enabled>true</Enabled><UserId>${user}</UserId></LogonTrigger>
@@ -143,7 +143,7 @@ function tick(): void {
     absentSince ??= Date.now();
     if (Date.now() - absentSince >= EXIT_GRACE_MS) {
       seenGame = false;
-      log.info("Warframe exited; closing WFHelper");
+      log.info("Warframe exited; closing WFHelperJP");
       quitApp();
     }
   }
