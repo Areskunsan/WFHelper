@@ -2,6 +2,8 @@ import de from "../src/i18n/de.json";
 import en from "../src/i18n/en.json";
 import ja from "../src/i18n/ja.json";
 import zh from "../src/i18n/zh.json";
+import { getGameLocale } from "../services/gameLocale";
+import { JA_RIVEN_STATS } from "./overlay/rivenScanTextJa";
 
 type MessageKey = keyof typeof en;
 type Dictionary = Partial<Record<MessageKey, string>>;
@@ -144,6 +146,19 @@ export function mainMessage(key: MessageKey, fallback: string): string {
 interface OverlayMessageBundle {
   locale: string;
   messages: Record<string, string>;
+  /** Riven stat names in the game's language, keyed by the lower-case English name. */
+  statNames: Record<string, string>;
+}
+
+// Display only: scanning, grading and market search keep the English names.
+function rivenStatNames(): Record<string, string> {
+  if (getGameLocale() !== "ja") return {};
+  const names = Object.fromEntries(
+    JA_RIVEN_STATS.map((stat) => [stat.name.toLowerCase(), stat.ja]),
+  );
+  // The good-roll lists shorten this one.
+  names.recoil = names["weapon recoil"];
+  return names;
 }
 
 export function overlayMessages(): OverlayMessageBundle {
@@ -152,5 +167,5 @@ export function overlayMessages(): OverlayMessageBundle {
   for (const key of OVERLAY_MESSAGE_KEYS) {
     messages[key] = dictionary[key] ?? en[key];
   }
-  return { locale: activeLocale, messages };
+  return { locale: activeLocale, messages, statNames: rivenStatNames() };
 }
