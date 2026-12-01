@@ -156,6 +156,10 @@ export interface JaRivenParse {
   stats: RivenStat[];
   /** Values no stat name claimed: each one is a stat line whose name did not read. */
   unclaimedValues: number;
+  /** A card name was read above the first stat. */
+  titleSeen: boolean;
+  /** Enough kana to say this was a Japanese card even if no stat name matched. */
+  japaneseText: boolean;
 }
 
 /**
@@ -168,6 +172,7 @@ export function parseRivenCardJa(raw: string): JaRivenParse {
   const values = findValues(text);
   const results: RivenStat[] = [];
   const factionCount = names.filter((hit) => isFaction(hit.stat)).length;
+  let contested = 0;
 
   names.forEach((hit, index) => {
     let found: ValueHit | undefined;
@@ -175,7 +180,25 @@ export function parseRivenCardJa(raw: string): JaRivenParse {
     const fits = (v: ValueHit): boolean => !v.used && (v.sign === "x") === isFaction(hit.stat);
     if (hit.stat.nameFirst) {
       const limit = names[index + 1]?.end ?? text.length;
-      found = values.find((v) => fits(v) && v.start >= hit.end && v.start < limit);
+      const inRange = values.filter((v) => fits(v) && v.start >= hit.end && v.start < limit);
+      found = inRange[0];
+      // One value between this name and a name that takes its value from the left
+      // means one of the two lines lost its number, and nothing says which. Only
+      // the seconds unit proves the owner.
+      const next = names[index + 1];
+      if (
+        found &&
+        inRange.length === 1 &&
+        next &&
+        !next.stat.nameFirst &&
+        !isFaction(hit.stat) &&
+        found.start < next.start &&
+        !text.slice(found.start, next.start).includes("秒")
+      ) {
+        found.used = true;
+        contested += 1;
+        found = undefined;
+      }
       if (!found && isFaction(hit.stat)) {
         // The OCR can emit a wrapped multiplier line out of order. With one faction
         // stat there is no other owner for it.
@@ -203,7 +226,13 @@ export function parseRivenCardJa(raw: string): JaRivenParse {
     });
   });
 
-  return { stats: results, unclaimedValues: values.filter((value) => !value.used).length };
+  const firstStat = Math.min(names[0]?.start ?? text.length, values[0]?.start ?? text.length);
+  return {
+    stats: results,
+    unclaimedValues: contested + values.filter((value) => !value.used).length,
+    titleSeen: /[A-Za-z]{4,}/.test(text.slice(0, firstStat)),
+    japaneseText: /[\u3041-\u30fa]{3,}/.test(text),
+  };
 }
 
 export function parseRivenStatsJa(raw: string): RivenStat[] {

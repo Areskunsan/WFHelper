@@ -3,7 +3,11 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { JA_RIVEN_STATS, parseRivenStatsJa } from "../../ipc/overlay/rivenScanTextJa";
+import {
+  JA_RIVEN_STATS,
+  parseRivenCardJa,
+  parseRivenStatsJa,
+} from "../../ipc/overlay/rivenScanTextJa";
 import { statTagToDisplayName } from "../../config/shared/rivenStatDisplayNames";
 import cards from "../fixtures/riven-ja/windows-ocr.json";
 
@@ -40,6 +44,42 @@ describe("Japanese riven card text", () => {
       "Fire Rate|+141.1",
       "Zoom|-3",
     ]);
+  });
+
+  // A name-first line that lost its number must not borrow the next line's.
+  it.each([
+    "+39.8初期コンボ コンボ持続時間 -50.1% 状態異常確率",
+    "スライド攻撃のクリティカル率 +155.1% クリティカル率",
+    "コンボ持続時間 +11.7 状態異常確率",
+  ])("gives a value with two possible owners to neither: %s", (text) => {
+    const parsed = parseRivenCardJa(text);
+
+    expect(parsed.unclaimedValues).toBe(1);
+    expect(parsed.stats.filter((stat) => stat.name !== "Initial Combo")).toEqual([
+      expect.objectContaining({ value: null }),
+      expect.objectContaining({ value: null }),
+    ]);
+  });
+
+  it("lets the seconds unit settle who owns a combo duration", () => {
+    expect(describeStats("コンボ持続時間 +11.7秒 状態異常確率")).toEqual([
+      "Combo Duration|+11.7",
+      "Status Chance|?",
+    ]);
+  });
+
+  it("knows a Japanese card whose names all failed to read", () => {
+    const parsed = parseRivenCardJa("+128.6% ンノティ -79.8% リコイノレ");
+
+    expect(parsed.stats).toEqual([]);
+    expect(parsed.unclaimedValues).toBe(2);
+    expect(parsed.japaneseText).toBe(true);
+    expect(parseRivenCardJa("+72.7% Fire Rate +85.7% Multishot").japaneseText).toBe(false);
+  });
+
+  it("reports whether the card name was visible above the stats", () => {
+    expect(parseRivenCardJa("Torid Sati-gelinak +10% ズーム").titleSeen).toBe(true);
+    expect(parseRivenCardJa("+10% ズーム MR9").titleSeen).toBe(false);
   });
 
   it("returns nothing for text without a stat", () => {
