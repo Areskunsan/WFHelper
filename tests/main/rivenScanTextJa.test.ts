@@ -3,13 +3,11 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import {
-  JA_RIVEN_STATS,
-  parseRivenCardJa,
-  parseRivenStatsJa,
-} from "../../ipc/overlay/rivenScanTextJa";
+import { JA_RIVEN_STATS, parseRivenCardJa } from "../../ipc/overlay/rivenScanTextJa";
 import { statTagToDisplayName } from "../../config/shared/rivenStatDisplayNames";
 import cards from "../fixtures/riven-ja/windows-ocr.json";
+
+const parseRivenStatsJa = (raw: string) => parseRivenCardJa(raw).stats;
 
 // Text Windows OCR ("ja") returned for 1080p captures, card region upscaled 3x,
 // next to what each card actually shows.

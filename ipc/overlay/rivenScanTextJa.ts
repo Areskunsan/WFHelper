@@ -242,7 +242,3 @@ export function parseRivenCardJa(raw: string): JaRivenParse {
     japaneseText: /[\u3041-\u30fa]{3,}/.test(text),
   };
 }
-
-export function parseRivenStatsJa(raw: string): RivenStat[] {
-  return parseRivenCardJa(raw).stats;
-}

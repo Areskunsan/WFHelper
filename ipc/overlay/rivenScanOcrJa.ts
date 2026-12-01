@@ -12,7 +12,7 @@ const log = withScope("rivenScan");
 const UPSCALE_FACTORS = [3, 2] as const;
 const OCR_TIMEOUT_MS = 5000;
 
-export interface JapaneseRivenRead extends JaRivenParse {
+interface JapaneseRivenRead extends JaRivenParse {
   text: string;
 }
 
