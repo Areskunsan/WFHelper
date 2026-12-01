@@ -18,7 +18,7 @@ test.afterAll(async () => {
 });
 
 test.describe("community links", () => {
-  test("sit under Feedback and open in the browser", async () => {
+  test("sit below the navigation and open in the browser", async () => {
     const page = harness!.page;
     const sidebar = page.locator("#sidebar");
     await expect(sidebar).toBeVisible({ timeout: 90_000 });
@@ -28,13 +28,12 @@ test.describe("community links", () => {
     await expect(discord).toBeVisible();
     await expect(patreon).toBeVisible();
 
-    // Both sit below the Feedback button, which is what the row is anchored to.
-    const feedback = sidebar.locator("[data-feedback-open]");
-    const feedbackBox = await feedback.boundingBox();
+    // Both sit below the navigation buttons, which is what the row is anchored to.
+    const navBox = await sidebar.locator(".nav-btn").first().boundingBox();
     const discordBox = await discord.boundingBox();
     const patreonBox = await patreon.boundingBox();
-    expect(discordBox!.y).toBeGreaterThan(feedbackBox!.y);
-    expect(patreonBox!.y).toBeGreaterThan(feedbackBox!.y);
+    expect(discordBox!.y).toBeGreaterThan(navBox!.y);
+    expect(patreonBox!.y).toBeGreaterThan(navBox!.y);
     // Side by side while the sidebar is expanded, and evenly split.
     expect(Math.abs(discordBox!.y - patreonBox!.y)).toBeLessThan(2);
     expect(Math.abs(discordBox!.width - patreonBox!.width)).toBeLessThan(2);
