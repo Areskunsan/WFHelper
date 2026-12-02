@@ -16,7 +16,7 @@ export interface JaRewardEntry<T> {
   tail: string;
 }
 
-export interface JaRewardReads {
+interface JaRewardReads {
   /** Text from the English ONNX reader. */
   onnx: string;
   /** Windows Japanese OCR text, one entry per pass (whole strip, upscale factors, joined bands). */
@@ -113,7 +113,7 @@ function isSubsequence(needle: string, haystack: string): boolean {
 }
 
 /** Every reward that fits both halves of the card, best first. */
-export function scoreRewardJa<T>(
+function scoreRewardJa<T>(
   table: readonly JaRewardEntry<T>[],
   { onnx, reads }: JaRewardReads,
 ): Array<{ entry: JaRewardEntry<T>; score: number; head: number; tail: number }> {

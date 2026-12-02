@@ -15,7 +15,7 @@ const WHOLE_FACTORS = [2, 3] as const;
 const BAND_FACTOR = 2;
 const BAND_FRACTION = 0.58;
 
-export interface JapaneseSlotRead<T> {
+interface JapaneseSlotRead<T> {
   hit: JaRewardMatch<T> | null;
   /** The Windows Japanese OCR text of the whole strip, for the debug dump. */
   text: string;
