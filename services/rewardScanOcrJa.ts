@@ -6,7 +6,8 @@ import { matchRewardJa, type JaRewardEntry, type JaRewardMatch } from "./rewardS
 
 const log = withScope("rewardScanner");
 
-const JAPANESE_CHAR = /[ぁ-ゖァ-ヺー一-鿿]/;
+const JAPANESE_CHAR_G = /[ぁ-ゖァ-ヺー一-鿿]/g;
+const MIN_JAPANESE_CHARS = 3;
 
 // Windows OCR reads these small strips poorly at native size, and which factor works varies by
 // card. Names also wrap to two lines, and the first pass often loses the second, so the two
@@ -67,11 +68,16 @@ export async function readJapaneseSlot<T>(
   ]);
 
   const reads = [...wholeTexts, `${top} ${bottom}`.trim()];
-  if (!reads.some((text) => JAPANESE_CHAR.test(text))) return null;
-
   const onnxText = onnx?.text ?? "";
+  const hit = matchRewardJa(table, { onnx: onnxText, reads });
+
+  // Japanese OCR turns the noise on an English card into a stray glyph or two. A card is only
+  // Japanese when it matched, or when some read carries a few real Japanese characters.
+  const japaneseChars = Math.max(...reads.map((text) => text.match(JAPANESE_CHAR_G)?.length ?? 0));
+  if (!hit && japaneseChars < MIN_JAPANESE_CHARS) return null;
+
   return {
-    hit: matchRewardJa(table, { onnx: onnxText, reads }),
+    hit,
     text: wholeTexts[0] || reads[reads.length - 1],
     onnxText,
     ocrReads: WHOLE_FACTORS.length + 2 + (onnx ? 1 : 0),
