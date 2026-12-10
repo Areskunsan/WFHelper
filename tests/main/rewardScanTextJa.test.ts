@@ -34,9 +34,13 @@ const components = Object.entries(names).filter(
 // A Warframe part drops as a blueprint; a weapon part drops as the part itself.
 const isWarframePart = (key: string) => /(Chassis|Helmet|Systems)Name$/.test(key);
 const heads = new Set(components.map(([, value]) => value.replace(/ Prime.*$/, " Prime")));
-const pool = [
-  ...components.map(([key, value]) => (isWarframePart(key) ? `${value}の設計図` : value)),
-  ...[...heads].map((head) => `${head}の設計図`),
+// [Japanese name, English reward name]
+const pool: Array<[string, string]> = [
+  ...components.map(([key, value]): [string, string] => {
+    const jaName = isWarframePart(key) ? `${value}の設計図` : value;
+    return [jaName, jaName];
+  }),
+  ...[...heads].map((head): [string, string] => [`${head}の設計図`, `${head}の設計図`]),
   // Primes the name table predates, as the scanner builds them from English.
   ...[
     "Citrine Prime Chassis Blueprint",
@@ -44,10 +48,16 @@ const pool = [
     "Citrine Prime Blueprint",
     "Corufell Prime Stock",
     "Corufell Prime Barrel",
-    "Forma Blueprint",
-  ].flatMap(fallbackJaRewardNames),
+  ].flatMap((english) =>
+    fallbackJaRewardNames(english).map((ja): [string, string] => [ja, english]),
+  ),
+  // One relic drops a Forma, another drops two; the Japanese client words both the same.
+  ["フォーマの設計図", "Forma Blueprint"],
+  ["フォーマの設計図", "2X Forma Blueprint"],
 ];
-const table = [...new Set(pool)].map((jaName) => toJaRewardEntry(jaName, jaName));
+const table = [...new Map(pool.map((entry) => [entry.join("|"), entry])).values()].map(
+  ([jaName, english]) => toJaRewardEntry(english, jaName, english),
+);
 
 const readsOf = (row: Row) => ({
   onnx: row.onnx,
@@ -65,14 +75,18 @@ describe("Japanese reward card matching", () => {
       "12-44-52 s3": "Daikyu Prime トップ リム",
       "12-48-01 s2": "Vadarya Prime レシーバー",
       "12-48-01 s3": "Yareli Prime ニューロティックの設計図",
-      "12-51-44 s1": "フォーマの設計図",
+      "12-51-44 s1": "Forma Blueprint",
       "12-51-44 s2": "Cedo Prime バレル",
       "12-51-44 s3": "Lex Prime レシーバー",
       "12-55-16 s1": "Braton Prime ストック",
       "12-55-16 s3": "Gyre Primeの設計図",
       "12-59-00 s1": "Orthos Primeの設計図",
       "12-59-00 s3": "Caliban Prime シャーシの設計図",
-      "13-04-46 s1": "Corufell Prime ストック",
+      "13-04-46 s1": "Corufell Prime Stock",
+      // Replayed from the newest saved strips: 設 read as its halves, and a "2X" card.
+      "02-33-02 s1": "Venato Primeの設計図",
+      "17-21-49 s1": "Venato Primeの設計図",
+      "17-21-49 s4": "2X Forma Blueprint",
     };
     const seen = new Set<string>();
     for (const row of rows) {

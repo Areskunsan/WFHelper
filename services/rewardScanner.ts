@@ -62,7 +62,7 @@ function getJapaneseRewards(): JaRewardEntry<SortedItem>[] | undefined {
     const localized = localizedNameFields(uniqueName, item.name).displayName;
     if (localized) localizedCount++;
     const names = localized ? [localized] : fallbackJaRewardNames(item.name);
-    return names.map((jaName) => toJaRewardEntry(item, jaName));
+    return names.map((jaName) => toJaRewardEntry(item, jaName, item.name));
   });
   // Nothing localized means the item database was not ready yet; build again next scan.
   if (localizedCount > 0) {

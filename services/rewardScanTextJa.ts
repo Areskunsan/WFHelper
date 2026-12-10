@@ -14,6 +14,8 @@ export interface JaRewardEntry<T> {
   jaName: string;
   head: string;
   tail: string;
+  /** How many the reward drops: "2X Forma Blueprint" is 2, anything else 1. */
+  quantity: number;
 }
 
 interface JaRewardReads {
@@ -44,11 +46,24 @@ const headLetters = (text: string): string =>
     .replace(/[^A-Za-z]/g, "")
     .toLowerCase();
 
+// OCR often reads 設 as its two halves (言殳), so put them back before folding single glyphs.
 const tailChars = (text: string): string =>
-  (text.match(JAPANESE_CHAR) ?? []).map((ch) => TAIL_FOLD[ch] ?? ch).join("");
+  (text.replace(/言[殳又歹]/g, "設").match(JAPANESE_CHAR) ?? [])
+    .map((ch) => TAIL_FOLD[ch] ?? ch)
+    .join("");
+
+const QUANTITY = /(?:^|\s)(\d+)\s*[x×]/i;
+
+function observedQuantity(reads: readonly string[]): number {
+  for (const text of reads) {
+    const found = QUANTITY.exec(text);
+    if (found) return Number(found[1]);
+  }
+  return 1;
+}
 
 /** Splits at the first Japanese character: "Daikyu Primeの設計図" is head "daikyuprime". */
-export function toJaRewardEntry<T>(item: T, jaName: string): JaRewardEntry<T> {
+export function toJaRewardEntry<T>(item: T, jaName: string, english = ""): JaRewardEntry<T> {
   const firstJapanese = jaName.search(/[^ -~]/);
   const headText = firstJapanese < 0 ? jaName : jaName.slice(0, firstJapanese);
   return {
@@ -56,6 +71,7 @@ export function toJaRewardEntry<T>(item: T, jaName: string): JaRewardEntry<T> {
     jaName,
     head: headLetters(headText),
     tail: firstJapanese < 0 ? "" : tailChars(jaName.slice(firstJapanese)),
+    quantity: Number(/^(\d+)X /i.exec(english)?.[1] ?? 1),
   };
 }
 
@@ -143,9 +159,15 @@ export function matchRewardJa<T>(
   );
   const best = fitting[0];
   if (!best || best.score < TOTAL_MIN) return null;
-  const rival = fitting.find((other) => other.entry.item !== best.entry.item);
+  // Rewards worded the same ("Forma Blueprint" and "2X Forma Blueprint") are one reading, not
+  // two rivals; the quantity on the card tells them apart.
+  const rival = fitting.find((other) => other.entry.jaName !== best.entry.jaName);
   if (rival && best.score - rival.score < MARGIN) return null;
-  return { item: best.entry.item, score: best.score };
+
+  const quantity = observedQuantity(observed.reads);
+  const sameName = fitting.filter((c) => c.entry.jaName === best.entry.jaName);
+  const chosen = sameName.find((c) => c.entry.quantity === quantity) ?? best;
+  return { item: chosen.entry.item, score: chosen.score };
 }
 
 // How the Japanese client words the parts. A few are worded two ways, so each maps to a list.
