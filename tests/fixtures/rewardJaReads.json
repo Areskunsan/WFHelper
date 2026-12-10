@@ -823,5 +823,126 @@
   "x3inv": "Burst'ohPrimeレシー",
   "top": "IBurstofiprimeレシー",
   "bot": ""
+ },
+ {
+  "bundle": "13-56-08",
+  "slot": 1,
+  "onnx": "N",
+  "win": "ー . = - マ の 設",
+  "x2": "ー.=-マの設",
+  "x3": "フォーマの設",
+  "x3inv": "フォーマの言殳",
+  "top": "",
+  "bot": "フォーマの設計"
+ },
+ {
+  "bundle": "02-33-02",
+  "slot": 1,
+  "onnx": "Venato Prime",
+  "win": "enatO prime の 言又言 図",
+  "x2": "enatOprimeの言又言図",
+  "x3": "Venatoprimeの言殳日卞",
+  "x3inv": "Venatopⅱmeの言殳日す",
+  "top": "enatOprimeの言又言",
+  "bot": ""
+ },
+ {
+  "bundle": "02-33-02",
+  "slot": 4,
+  "onnx": "",
+  "win": "ー - マ の",
+  "x2": "",
+  "x3": "フォーマの設計図",
+  "x3inv": "フォーマの設計図",
+  "top": "",
+  "bot": "ー-マの"
+ },
+ {
+  "bundle": "02-33-03",
+  "slot": 1,
+  "onnx": "Venato Prime",
+  "win": "enatO prime の 言又言 図",
+  "x2": "enatOprimeの言又言図",
+  "x3": "Venatoprimeの言殳日す",
+  "x3inv": "Venatopⅱmeの言殳日す",
+  "top": "enatOprimeの言又言",
+  "bot": ""
+ },
+ {
+  "bundle": "02-33-03",
+  "slot": 4,
+  "onnx": "",
+  "win": "一 三 ロ フ ォ ー マ の 設 十",
+  "x2": "",
+  "x3": "フォーマの設計図",
+  "x3inv": "フォーマの設計図",
+  "top": "",
+  "bot": "一三ロフォーマの設十"
+ },
+ {
+  "bundle": "02-39-19",
+  "slot": 3,
+  "onnx": "",
+  "win": "フ ォ ー マ の 設 計",
+  "x2": "フォーマの設計",
+  "x3": "フォーマの設",
+  "x3inv": "フォーマの設",
+  "top": "",
+  "bot": "一三ロフォーマの設十"
+ },
+ {
+  "bundle": "02-39-19",
+  "slot": 3,
+  "onnx": "",
+  "win": "フ ォ ー マ の 設 計",
+  "x2": "フォーマの設計",
+  "x3": "フォーマの設",
+  "x3inv": "フォーマの設",
+  "top": "",
+  "bot": "一三ロフォーマの設十"
+ },
+ {
+  "bundle": "17-21-49",
+  "slot": 1,
+  "onnx": "Venato Prime",
+  "win": "enatO prime の 言又言 図",
+  "x2": "enatOprimeの言又言図",
+  "x3": "Venatoprimeの言殳日卞",
+  "x3inv": "Venatoprimeの言殳日す",
+  "top": "enatOprimeの言又言",
+  "bot": ""
+ },
+ {
+  "bundle": "17-21-49",
+  "slot": 4,
+  "onnx": "2",
+  "win": "2 X フ ォ ー マ の 設 計 図",
+  "x2": "2Xフォーマの設計図",
+  "x3": "2Xフォーマの設計図",
+  "x3inv": "2Xフォーマの設計図",
+  "top": "",
+  "bot": "2Xフォーマの設計図"
+ },
+ {
+  "bundle": "17-21-50",
+  "slot": 1,
+  "onnx": "Venato Prime",
+  "win": "-\\/enato prime の 6文日T",
+  "x2": "-\\/enatoprimeの6文日T",
+  "x3": "enatOprimeの言又言十図",
+  "x3inv": "enatOprimeの言又言十図",
+  "top": "enatOprimeの言又言",
+  "bot": ""
+ },
+ {
+  "bundle": "17-21-50",
+  "slot": 4,
+  "onnx": "2",
+  "win": "2 X フ ォ ー マ の 設 計 図",
+  "x2": "2Xフォーマの設計図",
+  "x3": "2Xフォーマの設計図",
+  "x3inv": "ーマの設言図",
+  "top": "",
+  "bot": "に)(フォーマの設計図"
  }
 ]
