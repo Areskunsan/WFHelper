@@ -35,20 +35,25 @@ const components = Object.entries(names).filter(
 const isWarframePart = (key: string) => /(Chassis|Helmet|Systems)Name$/.test(key);
 const heads = new Set(components.map(([, value]) => value.replace(/ Prime.*$/, " Prime")));
 // [Japanese name, English reward name]
+const newer = [
+  "Citrine Prime Chassis Blueprint",
+  "Citrine Prime Neuroptics Blueprint",
+  "Citrine Prime Blueprint",
+  "Corufell Prime Stock",
+  "Corufell Prime Barrel",
+];
+// A newer name table may already carry some of them; the English-built entry then wins.
+const newerJa = new Set(newer.flatMap((english) => fallbackJaRewardNames(english)));
 const pool: Array<[string, string]> = [
-  ...components.map(([key, value]): [string, string] => {
-    const jaName = isWarframePart(key) ? `${value}の設計図` : value;
-    return [jaName, jaName];
-  }),
+  ...components
+    .map(([key, value]): [string, string] => {
+      const jaName = isWarframePart(key) ? `${value}の設計図` : value;
+      return [jaName, jaName];
+    })
+    .filter(([jaName]) => !newerJa.has(jaName)),
   ...[...heads].map((head): [string, string] => [`${head}の設計図`, `${head}の設計図`]),
   // Primes the name table predates, as the scanner builds them from English.
-  ...[
-    "Citrine Prime Chassis Blueprint",
-    "Citrine Prime Neuroptics Blueprint",
-    "Citrine Prime Blueprint",
-    "Corufell Prime Stock",
-    "Corufell Prime Barrel",
-  ].flatMap((english) =>
+  ...newer.flatMap((english) =>
     fallbackJaRewardNames(english).map((ja): [string, string] => [ja, english]),
   ),
   // One relic drops a Forma, another drops two; the Japanese client words both the same.
