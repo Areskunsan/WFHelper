@@ -136,7 +136,10 @@ function findNames(text: string): NameHit[] {
     // read (weak point, slide attack). Left unmatched, their value forces a reread.
     if (
       hit.stat.name === "Critical Chance" &&
-      /(弱点|の)(クリ|ク)?$/.test(text.slice(0, hit.start))
+      // Without its last glyph it cannot be told from Critical Damage, whose second
+      // line the OCR can emit somewhere else.
+      (!text.slice(hit.start, hit.end).includes("率") ||
+        /(弱点|の)(クリ|ク)?$/.test(text.slice(0, hit.start)))
     ) {
       continue;
     }

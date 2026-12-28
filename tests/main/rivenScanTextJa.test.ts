@@ -116,3 +116,15 @@ describe("Japanese riven card text", () => {
     expect(JA_RIVEN_STATS.filter((stat) => !dictionary.includes(stat.ja))).toEqual([]);
   });
 });
+
+describe("a critical line whose second half moved", () => {
+  // Real read of a card showing Critical Damage +109.5%: the wrapped word came out last.
+  const moved =
+    "OcucorAcri- visidra + 82.3 発 射 速 度 6 + 109.5 % ク リ テ ィ カ ル + 76.5 リ コ イ ル + 261.1 ダ メ ー ジ ダ メ ー ジ";
+
+  it("is left unread, never named Critical Chance", () => {
+    const read = parseRivenCardJa(moved);
+    expect(read.stats.map((stat) => stat.name)).not.toContain("Critical Chance");
+    expect(read.unclaimedValues).toBe(1);
+  });
+});
